@@ -49,7 +49,10 @@ An extra is priced by the resolution and frame rate of the stream it is on. Year
 - **Backup encoder**: a second encoder on separate hardware that takes over if the stream's encoder fails.
 - **Live Scene**: logo, text and live feeds layered over the stream. Up to 1080p 60 fps.
 - **Extra playlist storage**: \$2.50 a month per 50 GB, per stream, up to 500 GB more per stream.
-- **Faster GPU encoder minutes** beyond those included: \$0.005 a minute.
+- **Faster GPU encoder minutes** beyond those included: \$0.005 a minute. Encoder minutes are
+  spent only while uploaded videos are prepared for a stream: when it starts or its playlist
+  changes. Streaming itself uses none, so a loop live 24/7 doesn't spend them by the minute. A file
+  exported to match the stream is copied in about a minute instead of encoded; see [Export settings](/library#export-settings).
 
 ## Volume discount
 
