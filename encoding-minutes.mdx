@@ -10,12 +10,12 @@ To see which videos need encoding and why, open the stream's **Playlist**.
 
 |  | YouTube | Other platforms (Twitch, Kick, Rumble, Facebook) |
 | --- | --- | --- |
-| Codec | H.264, **H.265 or AV1** | H.264 |
-| Resolution | Not more or same as the stream resolution | Not more or same as the stream resolution |
+| Codec | H.264, H.265 or AV1 | H.264 |
+| Resolution | Same as the stream resolution or lower | Same as the stream resolution or lower |
 | Frame rate | Constant. 30 and 29.97 are both correct | Constant. 30 and 29.97 are both correct |
 | Keyframes | Every 2 seconds. Maximum 3 seconds | Every 2 seconds. Maximum 3 seconds |
 | Bitrate at 1080p 30fps | Maximum 14 Mbps (H.264) or 10 Mbps (H.265, AV1) | Less than 4.5 Mbps |
-| Bitrate mode | CBR or **VBR** | CBR or **VBR** |
+| Bitrate mode | CBR or VBR | CBR or VBR |
 | Audio | AAC, 48 kHz | AAC, 48 kHz |
 
 <Warning>
@@ -70,10 +70,12 @@ Encoding minute is not the same as video minute, meaning it's compute time that 
       <td>**2160p** at 30fps</td>
       <td>**2-3** minutes</td>
       <td>20-30 minutes</td>
-      <td>\$0.10–0.15</td>
+      <td>\$0.10–0.1</td>
     </tr>
   </tbody>
 </table>
+
+That means that 280 minutes in a 1080p 30fps plan encode about 45 hours of video.
 
 Do note that HDR and 60fps would be slower, which would take more encoding minutes than figure above.
 
@@ -87,3 +89,16 @@ Streamloop encodes each video one time. If you use the video again in the same f
 | Stream is started again with the same videos, but one video is incompatible | **Yes**, for that video. If the other videos were not encoded before, they are encoded too. |
 | Stream is running continuously for 1 month | **No**, only at the start |
 | Video files are of [compatible format](#use-the-correct-format) | **No**, because they are passthrough eligible |
+
+<Accordion title="Included minutes with every plan">
+  | Stream | Included encoding minutes / month | 1 encoding min ≈ N video min | ≈ Hours of video it encodes |
+  | :-- | :-- | :-- | :-- |
+  | 720p 30 fps | 160 | 13 | ~35 h |
+  | 720p 60 fps | 240 | 11 | ~44 h |
+  | 1080p 30 fps | 280 | 10 | ~45 h |
+  | 1080p 60 fps | 420 |  | ~35 h |
+  | 1440p 30 fps | 360 | 4 | ~24 h |
+  | 1440p 60 fps | 540 | ~2.5 | ~22 h |
+  | 4K 30 fps | 560 | 2–3 | ~19–28 h |
+  | 4K 60 fps | 840 | ~1.6 | ~22 h |
+</Accordion>

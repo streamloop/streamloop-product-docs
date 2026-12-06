@@ -69,6 +69,7 @@
               "build-and-schedule-your-playlist",
               "smart-order",
               "library",
+              "encoding-minutes",
               "lofi-music-channel"
             ]
           },
@@ -108,8 +109,7 @@
               "account-access",
               "use-with-ai"
             ]
-          },
-          "encoding-minutes"
+          }
         ]
       },
       {
