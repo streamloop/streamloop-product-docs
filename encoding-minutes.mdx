@@ -102,3 +102,57 @@ Streamloop encodes each video one time. If you use the video again in the same f
   | 4K 30 fps | 560 | 2–3 | ~19–28 h |
   | 4K 60 fps | 840 | ~1.6 | ~22 h |
 </Accordion>
+
+## Export settings in your software
+
+These steps are for a 1080p 30 fps stream to YouTube. For other platforms, set the bitrate to 4 Mbps. Use the same settings for all videos in a playlist.
+
+<Tabs>
+  <Tab title="Premiere Pro">
+    1. Open **Export** (or **File > Export > Media**).
+    2. Set **Format** to **H.265** (YouTube) or **H.264** (other platforms) and **Preset** to **Match Source - High Bitrate**.
+    3. In **Video**, set the frame size to **1920 × 1080**. Keep the frame rate of your sequence, for example 29.97.
+    4. Set **Profile** to **High**.
+    5. Set **Bitrate Encoding** to **CBR** or **VBR, 1 pass**. Set **Target Bitrate** to **8 Mbps**.
+    6. In **Advanced Settings**, select **Key Frame Distance** and set **60**.
+    7. In **Audio**, set **AAC**, **48000 Hz**, **Stereo**.
+  </Tab>
+  <Tab title="DaVinci Resolve">
+    1. Open the **Deliver** page.
+    2. Set **Format** to **MP4** and **Codec** to **H.264**.
+    3. Set **Resolution** to **1920 × 1080**. Keep the timeline frame rate.
+    4. Set **Quality** to **Restrict to** **8000** Kb/s.
+    5. In **Advanced Settings**, set **Key Frames** to **Every 60 frames**.
+    6. In **Audio**, set **Codec** to **AAC**.
+  </Tab>
+  <Tab title="Final Cut Pro">
+    Final Cut Pro cannot set the keyframe interval. Export the video, then convert it with **Compressor** or **HandBrake**.
+
+    1. Select **File > Share > Export File**.
+    2. Set **Video codec** to **H.264** and the resolution to **1920 × 1080**.
+    3. Open the file in Compressor or HandBrake. Set the keyframe interval to **60 frames** and the bitrate to **8 Mbps**.
+  </Tab>
+  <Tab title="HandBrake">
+    1. In **Summary**, set **Format** to **MP4**.
+    2. In **Dimensions**, set **1920 × 1080**.
+    3. In **Video**, set **Video Encoder** to **H.264 (x264)**.
+    4. Set **Framerate** to **Same as source** and select **Constant Framerate**.
+    5. Select **Avg Bitrate** and set **8000** kbps.
+    6. In **Advanced Options**, type `keyint=60:min-keyint=60`.
+    7. In **Audio**, set **AAC**, **48 kHz**, **Stereo**.
+  </Tab>
+  <Tab title="FFmpeg">
+    ```bash
+    ffmpeg -i input.mov \
+      -c:v libx264 -profile:v high -pix_fmt yuv420p -fps_mode cfr \
+      -b:v 8M -maxrate 8M -bufsize 16M \
+      -g 60 -keyint_min 60 -sc_threshold 0 \
+      -c:a aac -ar 48000 -ac 2 -b:a 192k \
+      -movflags +faststart output.mp4
+    ```
+  </Tab>
+</Tabs>
+
+<Tip>
+  For 60 fps videos, set the keyframe interval to **120** frames (2 × the frame rate).
+</Tip>
