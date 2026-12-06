@@ -47,7 +47,7 @@
       {
         "tab": "Guides",
         "icon": "book-open",
-        "groups": [
+        "pages": [
           {
             "group": "Getting started",
             "icon": "rocket",
@@ -108,7 +108,8 @@
               "account-access",
               "use-with-ai"
             ]
-          }
+          },
+          "encoding-minutes"
         ]
       },
       {
