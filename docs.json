@@ -69,7 +69,7 @@
               "build-and-schedule-your-playlist",
               "smart-order",
               "library",
-              "encoding-minutes",
+              "video-encoding",
               "lofi-music-channel"
             ]
           },
@@ -167,6 +167,11 @@
     ]
   },
   "redirects": [
+    {
+      "source": "/encoding-minutes",
+      "destination": "/video-encoding",
+      "permanent": true
+    },
     {
       "source": "/custom-playlist-order",
       "destination": "/smart-order"
