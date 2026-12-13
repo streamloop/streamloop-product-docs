@@ -20,38 +20,46 @@ Both live under your profile in the dashboard.
 
 ## API tokens
 
-The **API Tokens** panel lists every personal API token on your account, when it was created, when it expires, and when it was last used. From here you can mint a new token or revoke an existing one.
+The **API Tokens** panel shows when you created each token, when it expires and when you last used it.
 
 ### Create a token
 
-1. Open **Settings → API Tokens**.
-2. Click **New token**.
-3. Give the token a descriptive name (for example, `CI pipeline` or `monitoring-prod`) so future-you can tell what it's for.
-4. Pick an expiration: **30 days**, **90 days**, **1 year**, or **No expiration**. Shorter is safer — rotate when you can.
-5. Click **Create token**.
+<Note>
+  Tokens created before workspace selection was available keep their full account access. To limit an existing token, replace it and revoke the original.
+</Note>
 
-The token is shown **once**, immediately after creation:
-
-```bash
-sl_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-```
-
-Copy it with the copy button and store it somewhere safe — a secret manager, a CI variable, a `.env` file that's not committed. Once you dismiss the reveal banner, the full token cannot be retrieved again; if you lose it, you'll need to create a new one.
+1. Open **Settings → API Tokens** and click **New token**.
+2. Enter a **Token name** that identifies the script, such as `Publishing sync`.
+3. Choose an **Expiration** of **30 days**, **90 days**, **1 year** or **No expiration**.
+4. Under **Workspace access**, check one or more workspaces for this token. The active workspace starts checked. Review the role beside each name and the number selected.
+5. Click **Create token**. Copy the token and save it in a secret manager. You can only see the full token once.
 
 <Warning>
-  An API token is a **password-equivalent secret** that carries your full account access in this first version. Store it server-side, never commit it to source control, and never ship it in client-side or browser code. If a token leaks, revoke it immediately.
+  Keep tokens on your server. Anyone with the secret can use its permissions. Never commit a token or include it in browser code. Revoke a leaked token immediately.
 </Warning>
+
+### Choose workspace access
+
+You can give one token access to several workspaces. For example, check **Production** and **Studio** and leave **Sandbox** unchecked. The same token can then manage loops in Production and Studio. It has no access to Sandbox.
+
+| Choice | What the token can access |
+| --- | --- |
+| Check individual workspaces | Only the workspaces you check. |
+| **Select all** | Every workspace listed now. Workspaces you join later stay excluded. Use **Deselect all** to start over. |
+| **All current and future workspaces** | Your full account, including account deletion and any workspace you join later. |
+
+A token limited to selected workspaces uses your current [role](/workspaces-and-team#roles) in each one. If you leave a workspace, the token loses access on the next request. To change the selection, create a replacement token, switch your script to it, then [revoke the old token](/account-access#revoke-a-token).
 
 ### Use a token
 
-Send the token in the `x-api-key` header on any REST or GraphQL request:
+Set `SL_KEY` to your token in your server environment. [List accessible workspaces and roles](/api-reference/authentication#list-accessible-workspaces-and-roles) to check which workspaces the token can reach.
 
 ```bash
-curl https://api.streamloop.app/v1/me \
-  -H "x-api-key: sl_your_token_here"
+curl https://api.streamloop.app/v1/workspaces \
+  -H "X-API-Key: $SL_KEY"
 ```
 
-See [Authentication](/api-reference/authentication) for the full request contract and OAuth alternative.
+Send one workspace ID per request in [`X-Workspace-Id`](/api-reference/conventions#workspaces) when working with loops, uploads or other workspace data.
 
 ### Revoke a token
 
@@ -61,6 +69,10 @@ See [Authentication](/api-reference/authentication) for the full request contrac
 Revocation takes effect immediately — the next request that uses the token will be rejected. Revoke a token any time you suspect it's leaked, when the script or server that used it is retired, or as part of routine rotation.
 
 ## Connected apps
+
+<Note>
+  When you connect an assistant, select one or more workspaces and review your role in each. The assistant can then [switch between approved workspaces](/use-with-ai#workspaces) independently of your dashboard. Reconnect to change which workspaces it can access.
+</Note>
 
 The **Connected Apps** panel shows every third-party client you've authorized through OAuth. Each entry is an app — an [MCP agent](/api-reference/mcp/overview), a custom integration, or any OAuth client — that completed Streamloop's authorization-code flow and received an access token tied to your account.
 
