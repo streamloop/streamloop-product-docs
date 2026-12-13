@@ -30,6 +30,28 @@ curl -X POST https://api.streamloop.app/graphql \
   -d '{ "query": "query { me { id email firstName } }" }'
 ```
 
+## List accessible workspaces and roles
+
+Query `myWorkspaces` without `X-Workspace-Id` to see which workspaces you can access and your current role in each.
+
+```graphql
+query AccessibleWorkspaces {
+  myWorkspaces {
+    id
+    identityId
+    name
+    slug
+    role
+    personal
+    active
+  }
+}
+```
+
+For a workspace operation, send one returned `id` in `X-Workspace-Id` or pass it as `workspaceId` on fields that accept that argument. An API key has no default workspace. The REST equivalent is [`GET /v1/workspaces`](/api-reference/authentication#list-accessible-workspaces-and-roles).
+
+Set the header once on a GraphQL client to reuse the same workspace across operations. Clients with separate headers can work in different workspaces at the same time. For OAuth connections with multiple workspaces, the header keeps all operations in that request in the chosen workspace. In MCP, [switch the connection’s active workspace](/api-reference/mcp/overview#workspaces) to change where later tools run.
+
 ## Schema shape
 
 The schema is generated from the data model, so it follows consistent **Relay** conventions:

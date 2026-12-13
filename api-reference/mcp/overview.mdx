@@ -73,13 +73,24 @@ A tool the token's scopes don't cover answers `Error [INSUFFICIENT_SCOPE]` and n
 
 ## Workspaces
 
-Everything (streams, media, playlists, destinations, scenes and credits) belongs to one [workspace](/workspaces-and-team). The agent works in one workspace at a time:
+<Note>
+  Existing connections keep their original workspace. Reconnect to approve multiple workspaces.
+</Note>
 
-1. The workspace it chose with `select_workspace` in this connection, if any.
-2. Otherwise the workspace your client sends in an `X-Workspace-Id` header, if you configured one.
-3. Otherwise your default workspace from sign-in.
+When you connect, select the [workspaces](/workspaces-and-team) the assistant can access. The dashboard’s active workspace is the default if you approve it. Otherwise, the first workspace you check becomes the default. **Select all** includes only the workspaces shown during approval.
 
-`get_selected_workspace` says which one is in use and why. An empty list is often the wrong workspace, not an empty account.
+1. Call `workspace_list` with `{}`. The response includes `total` and an `items` array. Each item contains `id`, `name`, `slug`, `role` and `active`. Check the slug when two names match.
+2. Pass the chosen `id` to `workspace_switch`. For example, if Studio has the ID below, send this tool input.
+
+   ```json
+   { "workspaceId": "wksp_01jtxc185xez4a9yc7vnek7q4z" }
+   ```
+
+3. Wait for the tool to return Studio with `active: true`. Later calls use Studio automatically. Calls already in progress finish in the workspace where they started.
+
+Both tools require `streamloop:read` or a scope that includes it. Switching preserves your permissions and role in each workspace. The selection survives token refresh and applies to all chats using this connection. The dashboard and other connections keep their own selections.
+
+If you lose access to the active workspace, operations stop. Use `workspace_list` and `workspace_switch` to choose another approved workspace. A refused switch leaves the previous selection unchanged. Reconnect to approve additional workspaces or if none remain.
 
 ## Safety
 

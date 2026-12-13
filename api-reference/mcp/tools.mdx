@@ -1,24 +1,29 @@
 ---
 title: "MCP tools"
-description: "All 67 Streamloop MCP tools by area: what each one does, the OAuth scope it needs, and which ones are irreversible."
+description: "Streamloop MCP tools by area, the OAuth scope each one needs, and how to switch workspaces."
 icon: "wrench"
 keywords: ["mcp tools", "streamloop tools", "agent tools", "tool catalog", "scene tools", "multistream mcp"]
 ---
 
-The [MCP server](/api-reference/mcp/overview) has **67 tools**. Names are `snake_case`, with no prefix. Each tool's own description (what an agent reads) says when to use it and which tool comes next. This page lists them by area.
+Use `tools/list` on the [MCP server](/api-reference/mcp/overview) to see the tools and input fields available to your client. This page groups tools by area.
 
 - **Scope** is the OAuth scope the tool needs. `write` includes `read`, and `destructive` includes both.
 - **Destructive** matches each tool's `destructiveHint` annotation: the tool can't be undone or changes what viewers see. **Yes, confirm** tools are irreversible: they need `confirm: true`, or they answer `Error [CONFIRM_REQUIRED]`, say exactly what would go, and change nothing.
-- Every scene, stream, playlist and smart order tool publishes an `outputSchema`, and so do `list_destinations`, `list_uploads`, `get_upload` and `get_connection_hints`. Each is the shape the tool answers **or** an error's `{ code, detail, … }` (`anyOf`), so a client that validates results still gets each refusal as the tool's error. These 16 publish none (read their answer's JSON): `get_account`, `list_workspaces`, `get_selected_workspace`, `select_workspace`, `create_rtmp_destination`, `start_youtube_connection`, `list_youtube_channels`, `create_youtube_destination`, `update_destination`, `create_upload`, `complete_upload`, `discover_external_media`, `import_upload_from_url`, `delete_upload`, `get_billing_overview`, `get_streaming_usage`. Every error answers `structuredContent` `{ code, detail, … }`. See [Errors](/api-reference/mcp/overview#errors).
+- When a tool publishes an `outputSchema`, its result can be a successful answer or a structured error. See [Errors](/api-reference/mcp/overview#errors).
 
 ## Account and workspaces
 
+<Note>
+  You can [approve several workspaces](/use-with-ai#workspaces) when you connect.
+</Note>
+
 | Tool | What it does | Scope | Destructive |
 | --- | --- | --- | --- |
-| `get_account` | Who the token belongs to: id, email, name, language and the default run length for new streams. | `read` | |
-| `list_workspaces` | Every workspace you belong to, your role in each, and which one is in use. | `read` | |
-| `get_selected_workspace` | Which workspace this connection works in, and why (selected, client header, or sign-in default). | `read` | |
-| `select_workspace` | Switches the workspace for every later call on this connection. Membership is checked on every request. | `read` | |
+| `workspace_list` | Returns approved workspaces, IDs, slugs, current roles and the active selection. Takes no arguments. | `read` | No |
+| `workspace_switch` | Takes a `workspaceId` from `workspace_list` and makes it active for later calls on this connection. | `read` | No |
+| `account_get` | Shows the account, active workspace, credits and current usage. | `read` | No |
+
+Only `workspace_switch` needs a workspace ID. Wait for it to succeed before running tools in the new workspace. See the [switching example](/api-reference/mcp/overview#workspaces).
 
 ## Streams
 

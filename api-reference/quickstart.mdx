@@ -7,7 +7,7 @@ keywords: ["streamloop api quickstart", "create stream api", "start stream curl"
 
 This walkthrough takes you from nothing to a running stream with `curl` and an [API key](/api-reference/authentication). The flow is: create the stream, upload a video, add it to the stream's playlist, add a destination, and start.
 
-Set your key and workspace once, so the snippets stay short. An API key carries no workspace, so every request names one in `X-Workspace-Id` (see [Conventions](/api-reference/conventions#workspaces)):
+[Create a token](/account-access#create-a-token) and set `SL_KEY` in your terminal.
 
 ```bash
 export SL_KEY="sl_your_key_here"
@@ -20,7 +20,7 @@ export SL_KEY="sl_your_key_here"
       -H "X-API-Key: $SL_KEY"
     ```
 
-    Pick a workspace from the list and keep its `id`:
+    Check your [role in each accessible workspace](/api-reference/authentication#list-accessible-workspaces-and-roles). Save the `id` of the workspace where you want to create the stream. The following requests send it in [`X-Workspace-Id`](/api-reference/conventions#workspaces).
 
     ```bash
     export SL_WS="wksp_…"

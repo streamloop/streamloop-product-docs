@@ -14,24 +14,70 @@ Both work on the REST, Scenes and GraphQL APIs. The MCP server uses OAuth.
 
 ## API keys
 
-Send your key in the `x-api-key` header:
+[Create an API token](/account-access#create-a-token) in **Settings → API Tokens**. Save the `sl_` key in a server-side secret such as `SL_KEY`. Send it in the `X-API-Key` header.
 
 ```bash
 curl https://api.streamloop.app/v1/me \
-  -H "x-api-key: sl_your_key_here"
+  -H "X-API-Key: $SL_KEY"
 ```
 
-An API key carries no workspace. On every other route, also send the workspace in `X-Workspace-Id` (from `GET /v1/workspaces`), or the request answers `400 WORKSPACE_REQUIRED`. See [Workspaces](/api-reference/conventions#workspaces).
-
-Streamloop API keys are prefixed with `sl_`. Create, list, and revoke them from your account settings in the [dashboard](https://streamloop.app/loops) — see [API tokens and connected apps](/account-access) for a step-by-step walkthrough.
+<Note>
+  Use [Workspace access](/account-access#choose-workspace-access) to limit one key to one or more workspaces. Older, unrestricted keys retain full account access. For read-only access, use [OAuth scopes](/api-reference/authentication#scopes).
+</Note>
 
 <Warning>
-  An API key is a password-equivalent secret. Store it server-side, never commit it to source control, and never expose it in client-side or browser code. Revoke a key immediately if it leaks.
+  Keep your key out of source control and browser code. [Revoke it](/account-access#revoke-a-token) immediately if it leaks.
 </Warning>
 
-<Note>
-  In this first version, an API key carries your full account access. Per-key scopes are on the way — until then, treat every key as fully privileged and prefer OAuth (below) when you need to limit what an integration can do.
-</Note>
+### List accessible workspaces and roles
+
+Call `GET /v1/workspaces` with your key. You can omit `X-Workspace-Id` on this request and on `GET /v1/me`.
+
+```bash
+curl https://api.streamloop.app/v1/workspaces \
+  -H "X-API-Key: $SL_KEY"
+```
+
+The response is an array. Each entry includes your current `role` (`owner`, `admin` or `member`). For example, a key with access to Production and Studio would return two entries.
+
+```json
+[
+  {
+    "id": "wksp_01j9z5s7g3f30v1az7fh6bw2q8",
+    "identityId": "org_01j9z5s7g3f30v1az7fh6bw2q9",
+    "name": "Production",
+    "slug": "production",
+    "personal": false,
+    "role": "owner",
+    "active": false
+  },
+  {
+    "id": "wksp_01j9z5s7g3f30v1az7fh6bw2qa",
+    "identityId": "org_01j9z5s7g3f30v1az7fh6bw2qb",
+    "name": "Studio",
+    "slug": "studio",
+    "personal": false,
+    "role": "member",
+    "active": false
+  }
+]
+```
+
+`active` indicates which workspace the request selected. An API key has no default workspace, so both entries show `false` here. A scoped key lists only selected workspaces where you still have a role. If you lose access to all of them, the response is `[]`.
+
+### Use one key in multiple workspaces
+
+Set `SL_PRODUCTION` and `SL_STUDIO` to the corresponding `id` values from your response. To list streams in both workspaces, send a separate request for each ID.
+
+```bash
+for SL_WS in "$SL_PRODUCTION" "$SL_STUDIO"; do
+  curl https://api.streamloop.app/v1/streams \
+    -H "X-API-Key: $SL_KEY" \
+    -H "X-Workspace-Id: $SL_WS"
+done
+```
+
+Use [one workspace per request](/api-reference/conventions#workspaces) even when a key can access only one. See [GraphQL workspace discovery](/api-reference/graphql#list-accessible-workspaces-and-roles) for the equivalent query.
 
 ## OAuth 2.1
 
@@ -41,6 +87,10 @@ For apps and agents acting on behalf of a Streamloop user, use the OAuth 2.1 aut
 curl https://api.streamloop.app/v1/me \
   -H "Authorization: Bearer <access_token>"
 ```
+
+<Note>
+  Your OAuth scopes control which actions you can take. The workspaces you approve and your current role in each control where you can take those actions. Use [workspace discovery](#list-accessible-workspaces-and-roles) with the bearer header above. MCP clients can [switch the active workspace](/api-reference/mcp/overview#workspaces) once for subsequent calls.
+</Note>
 
 The authorization server is at `https://auth.streamloop.app` and supports **dynamic client registration** (RFC 7591), so agents can register without manual setup. Endpoints are discoverable from standard metadata documents:
 

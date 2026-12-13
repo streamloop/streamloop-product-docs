@@ -45,19 +45,17 @@ A single-resource response returns the resource itself:
 
 ## Workspaces
 
-Everything you create belongs to a [workspace](/workspaces-and-team). Name the workspace in the `X-Workspace-Id` header:
+[List accessible workspaces and roles](/api-reference/authentication#list-accessible-workspaces-and-roles) with `GET /v1/workspaces`. Choose one workspace and send its `id` or `identityId` in `X-Workspace-Id` for each request that uses workspace data.
 
 ```bash
 curl https://api.streamloop.app/v1/streams \
   -H "X-API-Key: $SL_KEY" \
-  -H "X-Workspace-Id: wksp_…"
+  -H "X-Workspace-Id: $SL_WS"
 ```
 
-- **With an API key, the header is required.** A key carries no workspace, so a request without it answers `400 WORKSPACE_REQUIRED`.
-- **With an OAuth token** it defaults to the workspace the token was issued for.
-- If you aren't a current member of the workspace, the answer is `403 WORKSPACE_FORBIDDEN`. It never falls back to another workspace.
-
-`GET /v1/workspaces` lists your workspaces, with your role in each. It's the one route that doesn't need the header.
+- **API keys** have no default workspace. You can omit the header on `GET /v1/me` and `GET /v1/workspaces`. If a workspace is required and you omit it, the API returns `400 WORKSPACE_REQUIRED`.
+- **OAuth tokens** use the default workspace in the access token. If you approve multiple workspaces, the header can select another approved workspace for that request. [MCP workspace switching](/api-reference/mcp/overview#workspaces) applies to later tool calls on the same connection.
+- If your credentials don't allow access to the requested [workspace](/workspaces-and-team), the API returns `403 WORKSPACE_FORBIDDEN`. It never falls back to another workspace.
 
 ## Pagination
 
