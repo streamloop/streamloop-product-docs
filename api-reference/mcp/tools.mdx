@@ -1,132 +1,127 @@
 ---
-title: "MCP tools"
-description: "Streamloop MCP tools by area, the OAuth scope each one needs, and how to switch workspaces."
+title: "Streamloop MCP tools"
+sidebarTitle: "Tools"
+description: "Find the Streamloop MCP tool for each task, its minimum OAuth scope and whether it can delete, replace or publish content."
 icon: "wrench"
 keywords: ["mcp tools", "streamloop tools", "agent tools", "tool catalog", "scene tools", "multistream mcp"]
 ---
 
-Use `tools/list` on the [MCP server](/api-reference/mcp/overview) to see the tools and input fields available to your client. This page groups tools by area.
+Use `tools/list` on the [MCP server](/api-reference/mcp/overview) to inspect the input fields and result schemas. The [public server card](https://mcp.streamloop.app/.well-known/mcp/server-card.json) also lists each tool’s minimum scope.
 
-- **Scope** is the OAuth scope the tool needs. `write` includes `read`, and `destructive` includes both.
-- **Destructive** matches each tool's `destructiveHint` annotation: the tool can't be undone or changes what viewers see. **Yes, confirm** tools are irreversible: they need `confirm: true`, or they answer `Error [CONFIRM_REQUIRED]`, say exactly what would go, and change nothing.
-- When a tool publishes an `outputSchema`, its result can be a successful answer or a structured error. See [Errors](/api-reference/mcp/overview#errors).
+- **Scope** shows the part after `streamloop:`. The `write` scope includes `read`. The `destructive` scope includes both.
+- **Destructive** reports `destructiveHint`. A tool with `write` scope can still replace data, remove a resource or affect viewers. Your client decides when to request confirmation. The tools accept no `confirm` argument.
+- Check the result for [errors](/api-reference/mcp/overview#errors) before continuing. Inspect the current state before retrying a timed-out change.
 
 ## Account and workspaces
 
-<Note>
-  You can [approve several workspaces](/use-with-ai#workspaces) when you connect.
-</Note>
-
 | Tool | What it does | Scope | Destructive |
 | --- | --- | --- | --- |
-| `workspace_list` | Returns approved workspaces, IDs, slugs, current roles and the active selection. Takes no arguments. | `read` | No |
-| `workspace_switch` | Takes a `workspaceId` from `workspace_list` and makes it active for later calls on this connection. | `read` | No |
-| `account_get` | Shows the account, active workspace, credits and current usage. | `read` | No |
+| `workspace_list` | Lists approved workspaces, IDs, slugs, roles and the active selection. | `read` | No |
+| `workspace_switch` | Sets the active workspace for later calls in every chat sharing the connection. | `read` | No |
+| `account_get` | Returns the active workspace, role, credits, standing, rates and current usage. | `read` | No |
 
-Only `workspace_switch` needs a workspace ID. Wait for it to succeed before running tools in the new workspace. See the [switching example](/api-reference/mcp/overview#workspaces).
+Only `workspace_switch` takes a `workspaceId`. Use an ID from `workspace_list` and wait for success before running another tool. See [Workspaces](/api-reference/mcp/overview#workspaces).
 
 ## Streams
 
 | Tool | What it does | Scope | Destructive |
 | --- | --- | --- | --- |
-| `list_streams` | Finds streams and their ids, with state and schedule. Filters by name and status. | `read` | |
-| `get_stream` | One stream's full configuration: state, quality, framerate, destinations and schedule. | `read` | |
-| `create_stream` | Creates a new stream, with an empty video playlist and an empty audio playlist. It starts once it has a destination plus either a video playlist with items or a published scene (`set_stream_scene`). | `write` | |
-| `update_stream` | Changes a stream's settings (name, quality, framerate, duration, storage, backup stream) and its YouTube broadcast settings. | `write` | |
-| `check_stream_readiness` | Says whether `start_stream` would work right now, and lists every blocking issue (not credits, and not whether an upload has finished processing). Changes nothing. | `read` | |
-| `start_stream` | Starts streaming now. Puts video in front of the public. Read `state` in its answer: `invalid` means refused, with `issues`; `preparing` means accepted. | `write` | |
-| `stop_stream` | Stops a live or starting stream. Nothing is deleted. Doesn't cancel a repeating schedule. | `write` | Yes |
-| `schedule_stream` | Sets the window a stream runs in, once, daily or weekly, and arms it. | `write` | |
-| `cancel_stream_schedule` | Disarms a schedule and clears any repeat. Doesn't stop a stream that's live. | `write` | |
-| `get_stream_live_stats` | How a live stream is doing on a connected YouTube channel: watch URL, status, viewers, views, likes. | `read` | |
-| `list_stream_destinations` | Where a stream publishes, whether each destination is enabled, and its delivery state while live. | `read` | |
-| `add_stream_destination` | Adds a destination to a stream. Up to 5 ([multistream](/platform/multistream)), at most one YouTube channel. | `write` | |
-| `set_stream_destination_enabled` | Turns one destination off or back on without removing it. Turning off works while live, and takes that output off the air at once. | `write` | Yes |
-| `remove_stream_destination` | Takes a destination off a stream. Refused while live: turn it off instead. | `write` | |
-| `delete_stream` | Deletes a stream, its playlists and its schedule. Uploads stay. | `destructive` | Yes, confirm |
+| `stream_list` | Finds streams by name, ID or status. Follow the cursor to read every page. | `read` | No |
+| `stream_get` | Reads a stream’s settings, linked destinations, playlist and scene IDs, schedule and available YouTube live statistics. | `read` | No |
+| `stream_create` | Creates a draft for pre-recorded video or a scene. Set quality and frame rate before starting. | `write` | No |
+| `stream_create_copy` | Copies settings, playlists and linked destinations into an unscheduled draft. A copied scene stream shares the original scene. | `write` | No |
+| `stream_update` | Changes settings such as name, duration and backup. Stop the stream before changing quality or frame rate. | `write` | Yes |
+| `stream_update_youtube_broadcast_settings` | Overwrites settings such as title and visibility for a linked YouTube broadcast. | `write` | Yes |
+| `stream_preflight_check` | Checks configuration and available credits. Lists blockers and suggested fixes. | `read` | No |
+| `stream_add_output` | Links a saved destination to a stopped stream. | `write` | No |
+| `stream_toggle_output` | Enables or disables a linked destination. While live you can disable one, taking it off air immediately. | `write` | Yes |
+| `stream_remove_output` | Unlinks a destination from a stopped stream. The workspace keeps the destination. | `destructive` | Yes |
+| `stream_schedule` | Replaces the current schedule. Can set an end, repeat sessions or mirror a schedule to YouTube. | `write` | Yes |
+| `stream_cancel_schedule` | Clears a schedule and repeats, including a mirrored YouTube schedule. A live session continues and its duration setting remains. | `write` | Yes |
+| `stream_start` | Starts a broadcast to enabled destinations using workspace credits. Check `stream_get` for `active` after preparation. | `write` | Yes |
+| `stream_stop` | Stops the broadcast on every destination. Set `cancelSchedule` to cancel future starts too. | `write` | Yes |
+| `stream_remove` | Deletes a stopped stream, playlists and schedule. Deletes its scene unless another stream uses it. Saved destinations and uploads remain. | `destructive` | Yes |
+
+<Note>
+  Run `stream_preflight_check` again after fixing a blocker. Some checks need a video first. Preflight cannot test the remote receiver or verify a stream key.
+</Note>
 
 ## Destinations
 
+A destination is where a stream sends video. You can [link up to five destinations](/platform/multistream) per stream. Disabled links count toward the limit. Only one link can use a YouTube channel connected through Google. RTMP links to YouTube count toward the overall limit of five.
+
 | Tool | What it does | Scope | Destructive |
 | --- | --- | --- | --- |
-| `list_destinations` | The workspace's destinations (connected YouTube channels and custom RTMP), with ids and status. | `read` | |
-| `get_connection_hints` | How to connect a named platform: the methods, the exact ingest URL, and where to find the stream key. | `read` | |
-| `create_rtmp_destination` | Adds a destination from an RTMP URL and stream key (Twitch, Facebook, Kick, X, TikTok, YouTube by key, or any RTMP server). | `write` | |
-| `start_youtube_connection` | Starts connecting a Google account. Returns a consent link for you to open. | `write` | |
-| `list_youtube_channels` | The YouTube channels the workspace has Google consent for. | `read` | |
-| `create_youtube_destination` | Turns a connected YouTube channel into a destination, with managed broadcasts. | `write` | |
-| `update_destination` | Renames a destination, replaces a custom RTMP stream key, or archives and restores it. | `write` | |
+| `destination_list` | Lists saved destinations and their status. Stream keys stay private. | `read` | No |
+| `destination_connection_hints` | Explains provider limits and connection steps for YouTube or an RTMP server. | `read` | No |
+| `destination_create_youtube_oauth` | Returns the Google consent link and available channels. Supply an authorized `channelId` to create the destination. | `write` | No |
+| `destination_update` | Replaces the saved display name. Connection settings stay unchanged. | `write` | Yes |
+| `destination_remove` | Removes the destination from the workspace and every linked stream. A live stream using it blocks removal. | `write` | Yes |
+
+For RTMP, the protocol that sends video to a receiving server, select **Add destination** in Streamloop. Enter the server address and stream key privately in the dashboard. The key authorizes a broadcast. Keep it out of tool arguments and chat.
 
 ## Uploads
 
 | Tool | What it does | Scope | Destructive |
 | --- | --- | --- | --- |
-| `list_uploads` | Finds media and their ids (`obj_…`). | `read` | |
-| `get_upload` | One file in detail: duration, resolution, framerate, audio and video, and import progress. | `read` | |
-| `create_upload` | Step 1 of uploading a local file: returns a link to `PUT` the bytes to. | `write` | |
-| `complete_upload` | Step 2: call it after the bytes are uploaded, to start processing. | `write` | |
-| `discover_external_media` | Looks at a media link and lists what can be imported, with quality options. | `read` | |
-| `import_upload_from_url` | Imports chosen media from a link (a page, a direct file link, or a file attached in the chat). | `write` | |
-| `delete_upload` | Deletes a file and everything made from it. Refused while a playlist or recent stream uses it. | `destructive` | Yes, confirm |
+| `upload_list` | Lists media, file size, duration and readiness. | `read` | No |
+| `upload_import_from_url` | Imports a video page or file from a public HTTP or HTTPS link. Use an authorized source without embedded credentials. | `write` | No |
+| `upload_get_upload_url` | Creates a media record and returns private URLs for one or more HTTP `PUT` requests. | `write` | No |
+| `upload_complete` | Finalizes a direct transfer after all parts arrive. An oversized upload can be rejected and deleted. | `write` | Yes |
+| `upload_get_import_job_state` | Reads progress, errors, duration in milliseconds and dimensions. Polling leaves the upload unchanged. | `read` | No |
+| `upload_remove` | Deletes media. A playlist, thumbnail or other active use can prevent removal. | `destructive` | Yes |
+
+For a URL import, poll until the item is ready or failed. For a direct transfer, keep the signed URLs private, send every part in order and call `upload_complete` with the media ID. If the result is `awaiting_upload`, check the part sequence and byte total before retrying completion.
 
 ## Playlists
 
 | Tool | What it does | Scope | Destructive |
 | --- | --- | --- | --- |
-| `list_playlists` | A stream's two playlists (video and audio), or a scene's playlists. | `read` | |
-| `get_playlist` | A playlist's items in play order, what a live stream plays now, and its version. | `read` | |
-| `apply_playlist_operations` | Adds, removes and reorders items, or switches between sequential and shuffle, as one all-or-nothing batch. | `write` | |
-| `copy_playlist` | Copies one playlist's contents into an empty playlist of the same kind. | `write` | |
-| `create_playlist` | Creates an empty playlist owned by a scene, for one of its playlist sources. | `write` | |
-| `swap_live_playlist` | Puts an edited playlist on the air while the stream is live, without going off air. | `write` | Yes |
+| `playlist_get` | Reads the playlist version, playing order, items and media IDs in stored order. | `read` | No |
+| `playlist_patch` | Adds, replaces, removes or moves items in one JSON Patch. Setting `live: true` changes what viewers see. | `write` | Yes |
+| `playlist_copy` | Copies items to an empty playlist of the same kind and overwrites its sequential or shuffle setting. Custom orders stay on the original. | `write` | Yes |
+| `playlist_set_playing_order` | Changes the playing order to sequential, shuffle or a custom order. | `write` | Yes |
+
+To append a ready video once, get `videoPlaylistId` from `stream_get`, read the playlist and check the last item. If the video is missing, use the playlist’s current version and the upload’s `objectId` in `playlist_patch`. Replace the sample IDs and version below.
+
+```json
+{
+  "playlistId": "pl_00000000000000000000000001",
+  "patch": [
+    { "op": "test", "path": "/version", "value": 3 },
+    { "op": "add", "path": "/items/-", "value": { "objectId": "obj_00000000000000000000000001" } }
+  ]
+}
+```
+
+A failed version test returns `CONFLICT`. Read the playlist again before retrying. After success, check the last item with `playlist_get`.
 
 ## Smart order
 
-[Smart order](/smart-order) playlists play in an order written from a plain-language description.
+[Smart order](/smart-order) uses a written rule to choose which item plays next.
 
 | Tool | What it does | Scope | Destructive |
 | --- | --- | --- | --- |
-| `list_playlist_orders` | Finds saved orders and their ids. | `read` | |
-| `get_playlist_order` | One order, and whether it can run over a given playlist. | `read` | |
-| `create_playlist_order` | Writes and checks an order from a description. Doesn't apply it. | `write` | |
-| `refine_playlist_order` | Changes an order with a follow-up instruction, as a new version. | `write` | |
-| `assign_playlist_order` | Makes a playlist play in an order. A live stream picks it up for its next items. | `write` | Yes |
-| `unassign_playlist_order` | Returns a playlist to its own order. The saved order is kept. | `write` | |
+| `custom_order_list` | Lists saved orders or reads the rules for a selected ID. | `read` | No |
+| `custom_order_create` | Creates an order from a description. Apply it with `playlist_set_playing_order`. | `write` | No |
+| `custom_order_refine` | Revises a saved rule. Playlists using the rule pick up the change. | `write` | Yes |
 
 ## Credits and usage
 
-| Tool | What it does | Scope | Destructive |
-| --- | --- | --- | --- |
-| `get_billing_overview` | Credit balance, burn rate and standing: how long streams can keep running. | `read` | |
-| `get_streaming_usage` | Minutes streamed, credits spent and sessions over a period, by quality. | `read` | |
+Read `billing.creditsLeft`, `billing.balance` in USD and `billing.goodStanding` from `account_get`. The result also includes current spend and rates. A zero current rate cannot predict the cost of a future stream. The server has no checkout or purchase tool.
 
 ## Scenes
 
-<Info>
-  To use Scenes, choose **Scene** when you create a loop. See [Scenes](/scenes/overview).
-</Info>
-
-The four `scene_*` tools read and change a scene's draft by path. See [Scenes](/api-reference/mcp/overview#scenes) on the overview for the paths, revisions and the publish flow.
+Find the `sceneId` with `stream_get`. See [scene paths and revisions](/api-reference/mcp/overview#scenes) before editing a shared draft.
 
 | Tool | What it does | Scope | Destructive |
 | --- | --- | --- | --- |
-| `list_scenes` | The workspace's scenes, newest first, with the version last published. | `read` | |
-| `create_scene` | Creates a scene with an empty draft. | `write` | |
-| `rename_scene` | Renames a scene. | `write` | |
-| `scene_get` | Reads anything in the draft by path, or a published version. `as: "image"` returns a picture of a frame or layer with any problems found. | `read` | |
-| `scene_set` | Creates or changes one thing in the draft: a whole value or exact text edits. Checked as the studio checks it. Changing what exists needs the `revision` you read (`"*"` on purpose), or it answers `REVISION_REQUIRED`. | `write` | |
-| `scene_remove` | Deletes whole things from the draft, all or nothing. Each path needs the revision you read (`"*"` on purpose). | `write` | Yes |
-| `scene_probe` | Fetches a URL once to show what a table would read from it. Changes nothing. | `read` | |
-| `publish_scene` | Publishes the draft as it was at `draftRevision` (required) as the next version. `dryRun` only checks; on air it needs `confirm: true`; `STALE_PUBLISH` when someone published since your draft's base. | `write` | Yes |
-| `list_scene_versions` | Published versions, newest first: number, when, by whom. | `read` | |
-| `revert_scene` | Publishes an earlier version again as the next version. Needs `expectedVersion` (the latest published version you saw); on air it needs `confirm: true`. | `write` | Yes |
-| `discard_scene_draft` | Puts the draft back to the published version. Every change since is lost. Needs the `draftRevision` you reviewed; `dryRun` lists what would be lost first. | `destructive` | Yes |
-| `delete_scene` | Deletes a scene and all its versions. Refused while a stream plays it. Without `confirm` it names the scene, its versions and the streams that play it. | `destructive` | Yes, confirm |
-| `set_stream_scene` | Makes a stopped stream play a scene's published version, or go back to its playlist. | `write` | |
-| `get_scene_state` | What each stream playing the scene has on air: the frame (`frame`), the next one (`next`), controls and sources. | `read` | |
-| `control_scene` | Acts on air: takes a frame to air with a transition (`goFrame`), cues the next (`next`), sets a control, replaces a table's rows, skips a track. Send an `actionId` (a new uuid per action) to retry safely after `SCENE_TIMEOUT`: the same `actionId` applies at most once. | `write` | Yes |
-| `list_scene_inputs` | The scene's ingest keys (never the key itself), secret names and IP cameras. | `read` | |
-| `create_scene_ingest_key` | Gets the RTMP, RTMPS and SRT addresses and key for an encoder such as OBS. The key is shown once. | `write` | |
-| `revoke_scene_ingest_key` | Revokes an ingest key. The encoder using it is cut off at once. | `destructive` | Yes, confirm |
-| `set_scene_secret` | Saves an API key that a table sends. It's sealed and never shown again. | `write` | |
-| `delete_scene_secret` | Deletes a secret. Tables that use it stop getting it. | `destructive` | Yes, confirm |
+| `scene_get` | Reads a resource, type or image. Batch draft text with `paths`. Use one `path` for images and published reads. | `read` | No |
+| `scene_preview` | Shows one rendered frame or layer from the draft or a publication. Live data can fetch external sources. | `read` | No |
+| `scene_set` | Changes a draft resource using `merge` or `replace`. Use `basedOnVersionId` to reject stale edits. | `write` | Yes |
+| `scene_remove` | Removes one draft resource unless another resource depends on it. | `write` | Yes |
+| `scene_list_revisions` | Lists publication numbers and times for the scene. | `read` | No |
+| `scene_publish` | Publishes the whole current draft. All running streams using this scene can change immediately. | `write` | Yes |
+| `scene_rollback_to_revision` | Publishes a previous snapshot again as a new revision. The draft keeps its latest edits. | `write` | Yes |
+| `scene_get_live_state` | Reports streams using the scene and what each currently has on air. | `read` | No |
+| `scene_control_live` | Switches or cues a frame, sets a control, replaces table rows or skips a playlist item on air. | `write` | Yes |
