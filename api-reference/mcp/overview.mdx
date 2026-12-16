@@ -51,7 +51,7 @@ Request the lowest scope that covers the task. Each higher scope includes the on
 If a token lacks the required scope, the tool returns `INSUFFICIENT_SCOPE`. Reconnect for additional permissions. Revoke a grant in [Connected Apps](/account-access#connected-apps).
 
 <Note>
-  Streams and media preparation can use existing credits. The server reports usage and has no billing or purchase action.
+  Streaming, media preparation and [Smart order requests](/api-reference/mcp/tools#smart-order) can use existing workspace credits. The server reports usage and has no purchase or checkout action.
 </Note>
 
 ## Workspaces
@@ -73,7 +73,7 @@ If the user loses access to the active workspace, use `workspace_list` and `work
 
 ## Safety
 
-The client handles confirmations. Streamloop rejects unknown input fields, including `confirm`. Review the operation with the user **before** calling a tool that can delete, overwrite, publish, schedule, start a broadcast or change what viewers see. Include the affected stream, destinations and any credit use.
+The client handles confirmations. Streamloop rejects unknown input fields, including `confirm`. Review the operation with the user **before** calling a tool that can share playlist details with an AI provider, spend credits on a Smart order, delete, overwrite, publish, schedule, start a broadcast or change what viewers see. Include the affected stream, destinations and any credit use.
 
 | Tool annotation | How to use it |
 | --- | --- |

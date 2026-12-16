@@ -9,7 +9,7 @@ keywords: ["mcp tools", "streamloop tools", "agent tools", "tool catalog", "scen
 Use `tools/list` on the [MCP server](/api-reference/mcp/overview) to inspect the input fields and result schemas. The [public server card](https://mcp.streamloop.app/.well-known/mcp/server-card.json) also lists each tool’s minimum scope.
 
 - **Scope** shows the part after `streamloop:`. The `write` scope includes `read`. The `destructive` scope includes both.
-- **Destructive** reports `destructiveHint`. A tool with `write` scope can still replace data, remove a resource or affect viewers. Your client decides when to request confirmation. The tools accept no `confirm` argument.
+- **Destructive** reports `destructiveHint`. A tool with `write` scope can still spend credits, share data, replace content, remove a resource or affect viewers. Your client decides when to request confirmation. The tools accept no `confirm` argument.
 - Check the result for [errors](/api-reference/mcp/overview#errors) before continuing. Inspect the current state before retrying a timed-out change.
 
 ## Account and workspaces
@@ -18,7 +18,7 @@ Use `tools/list` on the [MCP server](/api-reference/mcp/overview) to inspect the
 | --- | --- | --- | --- |
 | `workspace_list` | Lists approved workspaces, IDs, slugs, roles and the active selection. | `read` | No |
 | `workspace_switch` | Sets the active workspace for later calls in every chat sharing the connection. | `read` | No |
-| `account_get` | Returns the active workspace, role, credits, standing, rates and current usage. | `read` | No |
+| `account_get` | Returns the active workspace, role, credits, standing, current usage, streaming rates and cost per Smart order request. | `read` | No |
 
 Only `workspace_switch` takes a `workspaceId`. Use an ID from `workspace_list` and wait for success before running another tool. See [Workspaces](/api-reference/mcp/overview#workspaces).
 
@@ -80,7 +80,7 @@ For a URL import, poll until the item is ready or failed. For a direct transfer,
 | `playlist_get` | Reads the playlist version, playing order, items and media IDs in stored order. | `read` | No |
 | `playlist_patch` | Adds, replaces, removes or moves items in one JSON Patch. Setting `live: true` changes what viewers see. | `write` | Yes |
 | `playlist_copy` | Copies items to an empty playlist of the same kind and overwrites its sequential or shuffle setting. Custom orders stay on the original. | `write` | Yes |
-| `playlist_set_playing_order` | Changes the playing order to sequential, shuffle or a custom order. | `write` | Yes |
+| `playlist_set_playing_order` | Sets sequential, shuffle or Smart order playback. Applying or removing a Smart order can affect a live stream. | `write` | Yes |
 
 To append a ready video once, get `videoPlaylistId` from `stream_get`, read the playlist and check the last item. If the video is missing, use the playlist’s current version and the upload’s `objectId` in `playlist_patch`. Replace the sample IDs and version below.
 
@@ -98,13 +98,17 @@ A failed version test returns `CONFLICT`. Read the playlist again before retryin
 
 ## Smart order
 
-[Smart order](/smart-order) uses a written rule to choose which item plays next.
+[Smart order](/smart-order) uses a written rule to choose which item plays next. Before each creation or revision, read `customOrderCreditsPerTurn` from `account_get`. Show the user the charge and get approval for the request, including any clarification.
+
+An AI provider through OpenRouter processes the instructions, time zone and any relevant playlist item IDs, names, types and durations. Revisions can include the order’s history and item details from an assigned playlist. Explain what you’ll share. Omit `playlistId` when a new rule needs no item details.
+
+Before a revision, read the order by ID. Compare `playlistsCount` with the returned `playlists`. If the count is larger, review the remaining assignments in Streamloop. Confirm the full effect before changing a shared rule. After a revision, check `playlistsUpdated` and `warnings`. If a request times out, check `custom_order_list` before considering another charge.
 
 | Tool | What it does | Scope | Destructive |
 | --- | --- | --- | --- |
-| `custom_order_list` | Lists saved orders or reads the rules for a selected ID. | `read` | No |
-| `custom_order_create` | Creates an order from a description. Apply it with `playlist_set_playing_order`. | `write` | No |
-| `custom_order_refine` | Revises a saved rule. Playlists using the rule pick up the change. | `write` | Yes |
+| `custom_order_list` | Lists saved orders or reads a rule by ID with its assignment count and up to 100 playlists. | `read` | No |
+| `custom_order_create` | Creates a rule using workspace credits. Apply it separately with `playlist_set_playing_order`. | `write` | Yes |
+| `custom_order_refine` | Revises a rule using workspace credits. A ready revision can affect live playback on all assigned playlists. | `write` | Yes |
 
 ## Credits and usage
 
