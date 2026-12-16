@@ -8,7 +8,7 @@ keywords: ["streamloop ai", "streamloop mcp", "claude streamloop", "chatgpt stre
 
 Ask your assistant to list your loops, arrange a playlist, check your credits or design a scene. Start with “List my Streamloop loops and tell me which ones are live.” You can check the answer against [your loops](https://streamloop.app/loops) before giving the assistant a task that makes changes.
 
-Streamloop uses the **Model Context Protocol (MCP)** to give assistants access to tools. You sign in to Streamloop and choose which workspaces to share. The [Streamloop plugin](https://github.com/streamloop/plugin) also includes twelve skills that guide the assistant through common tasks.
+Streamloop uses the **Model Context Protocol (MCP)** to give assistants access to tools. You sign in to Streamloop and choose which workspaces to share. The [Streamloop plugin](https://github.com/streamloop/plugin) also includes four skills that guide the assistant through common tasks.
 
 ## Connect your assistant
 
@@ -79,7 +79,7 @@ Read the app name and permissions on Streamloop’s sign-in screen. **Allow** gr
 | Destructive | Also delete loops or uploads and unlink destinations from loops. |
 
 <Warning>
-  A broadcast can reach viewers and use workspace credits. Media preparation can also use credits. The assistant can check your usage but cannot buy credits or change your subscription.
+  A broadcast can reach viewers and use workspace credits. Media preparation and Smart order requests can also use credits. The assistant can check your usage but cannot buy credits or change your subscription.
 </Warning>
 
 ### Workspaces
@@ -102,18 +102,10 @@ The [plugin repository](https://github.com/streamloop/plugin) contains the instr
 
 | Skill | Helps with |
 | --- | --- |
-| `streamloop` | Find workspaces and loops, check current credits and usage, and select the right workflow. |
-| `running-24-7-loops` | Import media, arrange playlists, check readiness and schedule a video loop. |
-| `streaming-to-destinations` | Link saved destinations and review YouTube broadcast settings. |
-| `building-scenes` | Build and preview frames, publish or roll back a scene, and operate a live show. |
-| `composing-frames` | Position text, pictures and layers and check their layout. |
-| `animating-frames` | Animate layers, changing values and transitions. |
-| `shaping-data` | Read tables and use formulas to filter, sort or join rows. |
-| `binding-live-data` | Show current values, the clock and what’s playing. |
-| `writing-components` | Reuse a lower third, scoreboard or card in multiple frames. |
-| `scripting-the-show` | Set timers and respond to events or operator controls. |
-| `handling-media` | Arrange video, camera feeds, sound and fallbacks. |
-| `coding-web-pages` | Build a web page to use as a layer in a scene. |
+| `streamloop` | Choose a workspace, list loops, check credit usage and review permissions. |
+| `running-loops` | Import media, arrange playlists, review Smart orders, schedule loops and link destinations. |
+| `building-scenes` | Design and animate frames, preview a scene, publish changes or roll them back. |
+| `scene-data-and-script` | Connect live data, add controls, script the show and set up feeds and fallbacks. |
 
 ## What to ask
 
@@ -124,6 +116,12 @@ The [plugin repository](https://github.com/streamloop/plugin) contains the instr
 - “Compare the draft with the last published scene. Tell me which loops use it.”
 
 ## What to expect
+
+### Review a Smart order
+
+Each request to create or revise a [Smart order](/smart-order) can use credits, even if the answer is a question. Check the current charge with your assistant before approving. Streamloop sends the instruction, time zone and any relevant playlist item IDs, names, types and durations to an AI provider through OpenRouter. A revision can include your earlier messages about that order and details from an assigned playlist.
+
+Review every playlist that uses the rule. Applying, removing or revising an order can change what plays next on a live loop. You can ask for advice or check the cost without changing an order.
 
 ### Preview a scene
 
