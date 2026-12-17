@@ -22,32 +22,13 @@ Use `tools/list` on the [MCP server](/api-reference/mcp/overview) to inspect the
 
 Only `workspace_switch` takes a `workspaceId`. Use an ID from `workspace_list` and wait for success before running another tool. See [Workspaces](/api-reference/mcp/overview#workspaces).
 
-## Preferences and navigation
-
-| Tool | What it does | Scope | Destructive |
-| --- | --- | --- | --- |
-| `settings_read` | Returns effective preferences, field definitions and the layout for the client’s settings screen. | `read` | No |
-| `settings_update` | Overwrites only the preferences supplied in `set` for this user, workspace and client. | `write` | Yes |
-| `mention_search` | Searches streams, scenes and media by name for the client’s item picker. | `read` | No |
-| `stream_overview` | Shows stream status and import progress. Supply a stream ID to read its playlists and readiness. | `read` | No |
-
-The last two tools are available to app interfaces. Clients can resolve a selected `streamloop://` link with `resources/read`. Streamloop checks access again in the active workspace. A mention selects one item and grants no additional permission.
-
-To save sample previews at three seconds, call `settings_update` with the following fields.
-
-```json
-{ "set": { "previewData": "sample", "previewSeconds": 3 } }
-```
-
-Use `resolution` and `frameRate` for new drafts and `timeZone` for an IANA time zone such as `Europe/Paris`. Values on a single request take precedence. Existing streams and schedules keep their settings. A scene supports up to 1080p at 60 fps. If the saved resolution is higher, supply 720p or 1080p for the new scene.
-
 ## Streams
 
 | Tool | What it does | Scope | Destructive |
 | --- | --- | --- | --- |
 | `stream_list` | Finds streams by name, ID or status. Follow the cursor to read every page. | `read` | No |
 | `stream_get` | Reads a stream’s settings, linked destinations, playlist and scene IDs, schedule and available YouTube live statistics. | `read` | No |
-| `stream_create` | Creates a draft for pre-recorded video or a scene. Omit quality or frame rate to use a saved preference when available. | `write` | No |
+| `stream_create` | Creates a draft for pre-recorded video or a scene. Set quality and frame rate before starting. | `write` | No |
 | `stream_create_copy` | Copies settings, playlists and linked destinations into an unscheduled draft. A copied scene stream shares the original scene. | `write` | No |
 | `stream_update` | Overwrites the settings you supply. Changing backup delivery can affect a live YouTube broadcast and credit usage. Change quality and frame rate only while off air. | `write` | Yes |
 | `stream_update_youtube_broadcast_settings` | Overwrites settings such as title and visibility for a linked YouTube broadcast. | `write` | Yes |
