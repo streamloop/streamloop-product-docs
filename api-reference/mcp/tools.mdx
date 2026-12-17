@@ -27,7 +27,7 @@ Only `workspace_switch` takes a `workspaceId`. Use an ID from `workspace_list` a
 | Tool | What it does | Scope | Destructive |
 | --- | --- | --- | --- |
 | `settings_read` | Returns effective preferences, field definitions and the layout for the client’s settings screen. | `read` | No |
-| `settings_update` | Saves the fields supplied in `set` for this user, workspace and client. | `write` | No |
+| `settings_update` | Overwrites only the preferences supplied in `set` for this user, workspace and client. | `write` | Yes |
 | `mention_search` | Searches streams, scenes and media by name for the client’s item picker. | `read` | No |
 | `stream_overview` | Shows stream status and import progress. Supply a stream ID to read its playlists and readiness. | `read` | No |
 
