@@ -141,7 +141,11 @@ Use `scene_set` with `merge` for selected fields or `replace` for the entire res
 
 Use `scene_get` with `as: "image"` for a PNG and layout checks. For an inline preview in a compatible client, use `scene_preview` with one frame or layer path. Select `data: "sample"` for sample rows. Live data can fetch external sources. `at` sets the animation offset in milliseconds.
 
-To preview a published frame with current data, pass its scene ID and frame path to `scene_preview`.
+When a request omits `data` or `at`, the tool uses the corresponding [saved preference](/api-reference/mcp/tools#preferences-and-navigation). Preview time in settings uses seconds. The tool’s `at` value uses milliseconds. Without saved preferences, a preview uses live data at ten seconds.
+
+In compatible clients, the inspector reads frames and layers from `scene_get` and versions from `scene_list_revisions`. A comparison requests both previews at the same time with sample data. Clients without the inspector can display the PNG returned by `scene_preview`.
+
+To preview a published frame with current data, pass its scene ID and frame path to `scene_preview` and set `data` to `"live"`.
 
 ```json
 {
