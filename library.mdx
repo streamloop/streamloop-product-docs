@@ -24,6 +24,29 @@ a loop's playlist. Everything lands in the same library.
 To use a library file in a loop, open the loop's **Playlist** tab and click **From library**.
 Nothing is uploaded twice.
 
+## Export settings
+
+Any MP4, MOV or MKV works: Streamloop prepares each upload for your destinations. A file that
+already fits the stream is copied as is instead, so it's ready sooner and keeps its original
+quality. After you add videos, the playlist shows which ones need encoding, what it costs and the
+exact settings to avoid it under **How to avoid encoding**.
+
+For a 1080p 30 fps loop:
+
+| Setting | Value |
+| --- | --- |
+| Codec | H.264. YouTube-only loops can also use H.265 (HEVC) or AV1. |
+| Resolution | Up to 1920×1080 |
+| Frame rate | Constant. Any rate works (30 or 29.97) |
+| Keyframes | At least every 3 seconds (every 2 is a good default) |
+| Video bitrate | YouTube only: up to 14 Mbps H.264, 10 Mbps H.265 or AV1. Other destinations: under 4.5 Mbps. CBR or VBR both work. |
+| Color | 8-bit 4:2:0, SDR (Rec. 709) |
+| Audio | AAC, 48 kHz, stereo |
+
+In a playlist, every video needs the same codec, resolution and frame rate. If they're mixed, the
+playlist is encoded to one format. Videos that need encoding still play: they're prepared once,
+when the loop starts or its playlist changes, never again while it's live.
+
 ## Rename a file
 
 Select a file and use **Rename file**. This only changes the name shown in Streamloop. Loops
