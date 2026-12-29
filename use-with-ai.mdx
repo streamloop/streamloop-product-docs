@@ -1,9 +1,9 @@
 ---
 title: "Use Streamloop with AI"
 sidebarTitle: "Use with AI"
-description: "Connect ChatGPT, Codex, Claude or another MCP client to Streamloop, choose workspaces, preview a scene and check what a loop needs before going live."
+description: "Connect Claude, ChatGPT, Codex, Grok Build, VS Code or another MCP client to Streamloop, choose workspaces, preview a scene and check what a loop needs before going live."
 icon: "bot"
-keywords: ["streamloop ai", "streamloop mcp", "claude streamloop", "chatgpt streamloop", "codex plugin", "24/7 stream with ai"]
+keywords: ["streamloop ai", "streamloop mcp", "claude streamloop", "chatgpt streamloop", "codex plugin", "claude plugin", "cursor streamloop", "antigravity mcp", "vs code mcp", "24/7 stream with ai"]
 ---
 
 Ask your assistant to list your loops, arrange a playlist, check your credits or design a scene. Start with “List my Streamloop loops and tell me which ones are live.” You can check the answer against [your loops](https://streamloop.app/loops) before giving the assistant a task that makes changes.
@@ -12,45 +12,53 @@ Streamloop uses the **Model Context Protocol (MCP)** to give assistants access t
 
 ## Connect your assistant
 
-Use the hosted server at `https://mcp.streamloop.app/mcp`. You can also install the plugin in clients that support it.
+Add the Streamloop plugin where your assistant supports it. Otherwise, connect the hosted server at `https://mcp.streamloop.app/mcp`. You can open the same steps from **AI agents** in the [Streamloop dashboard](https://streamloop.app/loops).
+
+| Assistant | How to connect |
+| --- | --- |
+| Claude, ChatGPT | [Claude plugin](https://claude.ai/customize/plugins/id/90e48d76-ae79-42fc-84bf-43010d0b1775%40anthropic-plugin-directory?via=directory) or [ChatGPT plugin](https://chatgpt.com/plugins/plugin_asdk_app_6aff43b678dc81918012035f73e37669) |
+| Claude Code, Codex, Grok Build CLI | Plugin from the terminal, with skills |
+| Grok Build (Cursor), VS Code, Copilot CLI, Antigravity CLI, OpenCode | Hosted MCP server |
+| Cline, Zed and other apps | Hosted MCP server, added in settings |
 
 <Tabs>
-  <Tab title="ChatGPT">
-    If your account allows custom MCP servers, open [ChatGPT Plugins](https://chatgpt.com/plugins). This connects the tools directly.
+  <Tab title="Claude">
+    1. Open the [Streamloop plugin in Claude](https://claude.ai/customize/plugins/id/90e48d76-ae79-42fc-84bf-43010d0b1775%40anthropic-plugin-directory?via=directory) and add it.
+    2. Connect Streamloop, sign in and choose your workspaces. Select **Allow**.
 
-    1. Select **Add**, then **Add custom MCP server**.
-    2. Enter `Streamloop` as the name and describe the tasks you plan to use. Under **Connection**, enter `https://mcp.streamloop.app/mcp`.
-    3. Choose OAuth and dynamic client registration if prompted. Review the permissions and the warning before you create the connection.
-    4. Sign in to Streamloop, choose your workspaces and select **Allow**. In a new chat, type `@Streamloop` and select the connection.
-
-    Your workspace administrator can restrict custom connections. See [OpenAI’s connection guide](https://developers.openai.com/plugins/deploy/connect-chatgpt).
+    To connect the server without the plugin, open [Connectors](https://claude.ai/customize/connectors). Select **Add**, then **Add custom connector**, and enter `https://mcp.streamloop.app/mcp`. Choose **OAuth** with **Automatic registration (DCR)**. Your organization may need to add the plugin or connector first.
   </Tab>
-  <Tab title="Codex CLI">
-    Install the Streamloop plugin from GitHub.
+  <Tab title="ChatGPT">
+    1. Open the [Streamloop plugin in ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6aff43b678dc81918012035f73e37669) and add it.
+    2. Sign in to Streamloop, choose your workspaces and select **Allow**.
+    3. In a new chat, type `@Streamloop` and select the connection.
+
+    If the plugin is unavailable and your account allows custom MCP servers, open [ChatGPT Plugins](https://chatgpt.com/plugins). Select **Add**, then **Add custom MCP server**, and enter `https://mcp.streamloop.app/mcp` under **Connection**. Choose OAuth and dynamic client registration if prompted. Your workspace administrator can restrict plugins and custom connections. See [OpenAI’s connection guide](https://developers.openai.com/plugins/deploy/connect-chatgpt).
+  </Tab>
+  <Tab title="Claude Code">
+    Install the server and skills together from your terminal.
+
+    ```sh
+    claude plugin marketplace add streamloop/plugin
+    claude plugin install streamloop@streamloop
+    ```
+
+    Start Claude Code, open `/mcp`, choose Streamloop and sign in. To add only the server, run `claude mcp add --transport http streamloop https://mcp.streamloop.app/mcp`.
+  </Tab>
+  <Tab title="Codex">
+    Install the server and skills together from your terminal.
 
     ```sh
     codex plugin marketplace add streamloop/plugin
     codex plugin add streamloop@streamloop
+    codex mcp login streamloop
     ```
 
-    Open a new session and connect Streamloop when prompted. Use `codex plugin list` to check the installed version.
+    Finish the sign-in in your browser, then open a new session. Use `codex plugin list` to check the installed version.
   </Tab>
-  <Tab title="Claude">
-    1. Open [Connectors](https://claude.ai/customize/connectors). Select **Add**, then **Add custom connector**.
-    2. Enter `https://mcp.streamloop.app/mcp`. Check the name and choose **OAuth** with **Automatic registration (DCR)**.
-    3. Connect the server, sign in and review access. Your organization may need to add the connector first.
-  </Tab>
-  <Tab title="Claude Code">
-    Install the server and skills together.
+  <Tab title="Grok Build (Cursor)">
+    Cursor is now the Grok Build desktop app. It still reads its servers from the `.cursor` folder.
 
-    ```text
-    /plugin marketplace add streamloop/plugin
-    /plugin install streamloop@streamloop
-    ```
-
-    Open `/mcp`, choose Streamloop and sign in.
-  </Tab>
-  <Tab title="Cursor">
     Add the server to `.cursor/mcp.json` in your project or `~/.cursor/mcp.json` for all projects. If the file already lists servers, add the `streamloop` entry to the existing `mcpServers` object.
 
     ```json
@@ -62,6 +70,74 @@ Use the hosted server at `https://mcp.streamloop.app/mcp`. You can also install 
     ```
 
     Follow the sign-in prompt when you connect.
+  </Tab>
+  <Tab title="VS Code">
+    1. Open the Command Palette and run **MCP: Add Server**.
+    2. Choose **HTTP** and enter `https://mcp.streamloop.app/mcp`.
+    3. Name the server `streamloop` and choose where to save it.
+    4. Sign in to Streamloop when VS Code asks.
+  </Tab>
+  <Tab title="Copilot CLI">
+    ```sh
+    copilot mcp add --transport http streamloop https://mcp.streamloop.app/mcp
+    ```
+
+    Start Copilot and follow the sign-in prompt.
+  </Tab>
+  <Tab title="Antigravity CLI">
+    ```sh
+    agy mcp add streamloop https://mcp.streamloop.app/mcp
+    ```
+
+    Start Antigravity, open `/mcp`, choose Streamloop and select **Authenticate**.
+
+    If you still use Gemini CLI with a paid API key or a Code Assist license, run `gemini mcp add --scope user --transport http streamloop https://mcp.streamloop.app/mcp`, then `/mcp auth streamloop` inside Gemini.
+  </Tab>
+  <Tab title="Grok Build CLI">
+    Review the [plugin files](https://github.com/streamloop/plugin), then install the server and skills together.
+
+    ```sh
+    grok plugin install streamloop/plugin --trust
+    ```
+
+    Start Grok, open `/mcps` and sign in to Streamloop.
+  </Tab>
+  <Tab title="OpenCode">
+    ```sh
+    opencode mcp add streamloop --url https://mcp.streamloop.app/mcp
+    opencode mcp auth streamloop
+    ```
+
+    Finish the sign-in in your browser. Use `opencode mcp list` to check the connection.
+  </Tab>
+  <Tab title="Cline">
+    Add the server to your Cline MCP settings. Keep the `type` field, because Cline otherwise uses an older transport.
+
+    ```json
+    {
+      "mcpServers": {
+        "streamloop": {
+          "type": "streamableHttp",
+          "url": "https://mcp.streamloop.app/mcp"
+        }
+      }
+    }
+    ```
+
+    Authorize Streamloop from the server list.
+  </Tab>
+  <Tab title="Zed">
+    Open **Settings → AI → MCP Servers**, select **Add Server**, then **Add Remote Server**. You can also edit your settings file.
+
+    ```json
+    {
+      "context_servers": {
+        "streamloop": { "url": "https://mcp.streamloop.app/mcp" }
+      }
+    }
+    ```
+
+    Sign in when Zed asks.
   </Tab>
   <Tab title="Other apps">
     Add `https://mcp.streamloop.app/mcp` to a client that supports Streamable HTTP and OAuth. See the [MCP server reference](/api-reference/mcp/overview) for authorization and discovery.
@@ -98,7 +174,7 @@ To end access, open [**Settings → Connected Apps**](/account-access#connected-
 
 ## The Streamloop skills
 
-The [plugin repository](https://github.com/streamloop/plugin) contains the instructions the assistant can load for each task. Codex CLI and Claude Code install them with the plugin. If your client loads skills separately, run `npx skills add streamloop/plugin` and connect the MCP server in the client’s settings.
+The [plugin repository](https://github.com/streamloop/plugin) contains the instructions the assistant can load for each task. Claude, ChatGPT, Claude Code, Codex and Grok Build CLI get them with the plugin. If your client loads skills separately, run `npx skills add streamloop/plugin` and connect the MCP server in the client’s settings.
 
 | Skill | Helps with |
 | --- | --- |

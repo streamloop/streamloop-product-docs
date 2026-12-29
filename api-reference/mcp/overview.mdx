@@ -8,7 +8,7 @@ keywords: ["streamloop mcp", "streamloop mcp server setup", "mcp endpoint", "mcp
 
 Use `https://mcp.streamloop.app/mcp` to connect an assistant to your Streamloop workspaces. The **Model Context Protocol (MCP)** server exposes tools for streams, media, destinations, playlists, scenes and credit usage. The dashboard calls a stream a loop.
 
-For setup in ChatGPT, Codex, Claude or another client, see [Use Streamloop with AI](/use-with-ai). The [tool reference](/api-reference/mcp/tools) describes each operation and the minimum permission it needs.
+For the Claude and ChatGPT plugins, and for setup in Claude Code, Codex, Grok Build, VS Code and other clients, see [Use Streamloop with AI](/use-with-ai). The [tool reference](/api-reference/mcp/tools) describes each operation and the minimum permission it needs.
 
 ## Endpoint
 
@@ -21,6 +21,8 @@ For setup in ChatGPT, Codex, Claude or another client, see [Use Streamloop with 
 | Tool discovery | [Server card](https://mcp.streamloop.app/.well-known/mcp/server-card.json) and `tools/list` |
 
 ## Registry listings
+
+Add the Streamloop plugin from the [Claude directory](https://claude.ai/customize/plugins/id/90e48d76-ae79-42fc-84bf-43010d0b1775%40anthropic-plugin-directory?via=directory) or [ChatGPT Plugins](https://chatgpt.com/plugins/plugin_asdk_app_6aff43b678dc81918012035f73e37669). It connects this server for you and adds skills for common tasks. The source is in the [plugin repository](https://github.com/streamloop/plugin).
 
 Look for `io.github.streamloop/mcp` in the [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.streamloop%2Fmcp/versions/latest) or [Glama](https://glama.ai/mcp/connectors/io.github.streamloop/mcp). Check that the connection points to the Streamloop URL above.
 
