@@ -17,8 +17,9 @@ Add the Streamloop plugin where your assistant supports it. Otherwise, connect t
 | Assistant | How to connect |
 | --- | --- |
 | Claude, ChatGPT | [Claude plugin](https://claude.ai/customize/plugins/id/90e48d76-ae79-42fc-84bf-43010d0b1775%40anthropic-plugin-directory?via=directory) or [ChatGPT plugin](https://chatgpt.com/plugins/plugin_asdk_app_6aff43b678dc81918012035f73e37669) |
+| Grok Build (Cursor) | [Grok Marketplace plugin](https://cursor.com/marketplace/streamloop/streamloop), with skills |
 | Claude Code, Codex, Grok Build CLI | Plugin from the terminal, with skills |
-| Grok Build (Cursor), VS Code, Copilot CLI, Antigravity CLI, OpenCode | Hosted MCP server |
+| VS Code, Copilot CLI, Antigravity CLI, OpenCode | Hosted MCP server |
 | Cline, Zed and other apps | Hosted MCP server, added in settings |
 
 <Tabs>
@@ -57,9 +58,12 @@ Add the Streamloop plugin where your assistant supports it. Otherwise, connect t
     Finish the sign-in in your browser, then open a new session. Use `codex plugin list` to check the installed version.
   </Tab>
   <Tab title="Grok Build (Cursor)">
-    Cursor is now the Grok Build desktop app. It still reads its servers from the `.cursor` folder.
+    Cursor is now the Grok Build desktop app.
 
-    Add the server to `.cursor/mcp.json` in your project or `~/.cursor/mcp.json` for all projects. If the file already lists servers, add the `streamloop` entry to the existing `mcpServers` object.
+    1. Open [Streamloop in the Grok Marketplace](https://cursor.com/marketplace/streamloop/streamloop) and add it, or send `/add-plugin streamloop` in the chat.
+    2. Sign in to Streamloop when the app asks.
+
+    To connect the server only, without the plugin, add it to `.cursor/mcp.json` in your project or `~/.cursor/mcp.json` for all projects. If the file already lists servers, add the `streamloop` entry to the existing `mcpServers` object.
 
     ```json
     {
@@ -174,7 +178,7 @@ To end access, open [**Settings → Connected Apps**](/account-access#connected-
 
 ## The Streamloop skills
 
-The [plugin repository](https://github.com/streamloop/plugin) contains the instructions the assistant can load for each task. Claude, ChatGPT, Claude Code, Codex and Grok Build CLI get them with the plugin. If your client loads skills separately, run `npx skills add streamloop/plugin` and connect the MCP server in the client’s settings.
+The [plugin repository](https://github.com/streamloop/plugin) contains the instructions the assistant can load for each task. Claude, ChatGPT, Claude Code, Codex, Grok Build and Grok Build CLI get them with the plugin. If your client loads skills separately, run `npx skills add streamloop/plugin` and connect the MCP server in the client’s settings.
 
 | Skill | Helps with |
 | --- | --- |
